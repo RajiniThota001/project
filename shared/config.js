@@ -30,9 +30,6 @@ const SERVICE_URLS = {
 const JWT_SECRET = process.env.JWT_SECRET || (
   process.env.NODE_ENV === 'production' ? '' : 'sms-campus-microservices-dev-secret-2026'
 );
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET must be set when NODE_ENV is production.');
-}
 const TOKEN_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 
 module.exports = {

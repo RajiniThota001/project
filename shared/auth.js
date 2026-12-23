@@ -3,6 +3,12 @@
 const crypto = require('node:crypto');
 const { JWT_SECRET, TOKEN_TTL_SECONDS } = require('./config');
 
+function requireJwtSecret() {
+  if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET must be set in the production environment.');
+  }
+}
+
 function base64UrlEncode(input) {
   const buf = Buffer.isBuffer(input) ? input : Buffer.from(String(input), 'utf8');
   return buf.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -29,6 +35,7 @@ function verifyPassword(password, storedHash) {
 }
 
 function signToken(payload, ttlSeconds = TOKEN_TTL_SECONDS) {
+  requireJwtSecret();
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const now = Math.floor(Date.now() / 1000);
   const body = base64UrlEncode(JSON.stringify({ ...payload, iat: now, exp: now + ttlSeconds }));
@@ -42,6 +49,7 @@ function signToken(payload, ttlSeconds = TOKEN_TTL_SECONDS) {
 
 function verifyToken(token) {
   if (!token || typeof token !== 'string') return null;
+  requireJwtSecret();
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [header, body, sig] = parts;

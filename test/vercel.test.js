@@ -5,6 +5,7 @@ process.env.JWT_SECRET = 'vercel-function-test-secret';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const { createVercelHandler } = require('../api/[...path].js');
 
 class FakeClient {
@@ -120,4 +121,32 @@ test('Vercel API reports all service routes as healthy', async () => {
   assert.equal(health.status, 200);
   assert.equal(health.data.healthyCount, 6);
   assert.equal(health.data.totalServices, 6);
+});
+
+test('missing production database configuration returns a readable API error', async () => {
+  const { createPool } = require('../shared/postgres-state');
+  const handler = createVercelHandler(() => createPool(''));
+  const response = await request(handler, 'GET', '/api/departments');
+  assert.equal(response.status, 500);
+  assert.match(response.data.error, /DATABASE_URL must be set/);
+});
+
+test('missing production JWT secret does not crash module initialization', () => {
+  const script = `
+    const { signToken } = require('./shared/auth');
+    try {
+      signToken({ sub: 'test-user' });
+      process.exitCode = 1;
+    } catch (error) {
+      if (error.message !== 'JWT_SECRET must be set in the production environment.') process.exitCode = 2;
+      else process.stdout.write(error.message);
+    }
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    cwd: process.cwd(),
+    env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: '' },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'JWT_SECRET must be set in the production environment.');
 });

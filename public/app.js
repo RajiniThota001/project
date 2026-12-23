@@ -41,7 +41,13 @@ async function api(url, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   const response = await fetch(url, { ...options, headers });
-  const data = await response.json().catch(() => ({}));
+  const responseBody = await response.text();
+  let data;
+  try {
+    data = responseBody ? JSON.parse(responseBody) : {};
+  } catch {
+    data = { error: responseBody || `Request failed (${response.status}).` };
+  }
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
   return data;
 }
@@ -662,17 +668,18 @@ document.querySelector("#page-content").addEventListener("submit", async (event)
 
 async function start() {
   setAuthMode("login");
-  await loadDepartments();
-  if (!state.token) {
-    showAuth();
-    return;
-  }
   try {
+    await loadDepartments();
+    if (!state.token) {
+      showAuth();
+      return;
+    }
     await loadData();
-  } catch {
+  } catch (error) {
     state.token = null;
     sessionStorage.removeItem("campusly-token");
     showAuth();
+    showToast(`Could not connect to campus services: ${error.message}`, true);
   }
 }
 
