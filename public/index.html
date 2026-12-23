@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Campusly — Student Portal</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <main id="auth-screen" class="auth-screen">
+      <section class="auth-art">
+        <div class="brand brand-light"><span class="brand-mark">C</span><span>campusly</span></div>
+        <div class="art-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR CAMPUS, CONNECTED</div>
+          <h1>Everything you need<br>to move <em>forward.</em></h1>
+          <p>One place for your courses, progress and the little wins along the way.</p>
+        </div>
+        <div class="art-note"><span class="note-icon">✳</span><span><strong>Make this semester count.</strong><br>Your academic journey starts here.</span></div>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      </section>
+      <section class="auth-panel">
+        <div class="auth-topline"><span>STUDENT PORTAL</span><span class="secure-mark">● Secure sign in</span></div>
+        <div class="auth-form-wrap">
+          <div class="auth-heading">
+            <p class="kicker" id="auth-kicker">WELCOME BACK</p>
+            <h2 id="auth-title">Sign in to your<br>student account</h2>
+            <p class="muted" id="auth-description">Your next chapter is waiting.</p>
+          </div>
+          <form id="auth-form" class="form-stack">
+            <div class="field auth-name-field hidden">
+              <label for="auth-name">Full name</label>
+              <input id="auth-name" name="name" autocomplete="name" placeholder="e.g. Alex Morgan">
+            </div>
+            <div class="field">
+              <label for="auth-email">Email address</label>
+              <input id="auth-email" name="email" type="email" autocomplete="username" placeholder="you@campus.edu" required>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="auth-password">Password</label><span class="label-hint" id="password-hint"></span></div>
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
+            <div class="field auth-department-field hidden">
+              <label for="auth-department">Department</label>
+              <select id="auth-department" name="departmentId"></select>
+            </div>
+            <button class="button button-primary button-wide" id="auth-submit" type="submit">Sign in <span>→</span></button>
+          </form>
+          <p class="auth-switch"><span id="auth-switch-label">New to Campusly?</span> <button id="auth-switch" type="button">Create an account</button></p>
+          <div class="demo-access"><span class="demo-label">QUICK DEMO ACCESS</span><div class="demo-buttons"><button data-demo="student" type="button">Student portal <span>↗</span></button><button data-demo="admin" type="button">Admin portal <span>↗</span></button></div></div>
+        </div>
+        <p class="auth-footer">© 2026 Campusly University <span>Privacy · Help center</span></p>
+      </section>
+    </main>
+    <div id="app-screen" class="app-shell hidden">
+      <aside class="sidebar">
+        <a class="brand brand-dark" href="#"><span class="brand-mark">C</span><span>campusly</span></a>
+        <div class="campus-label">CAMPUS PORTAL <span class="tiny-chevron">⌄</span><small>Northbridge University</small></div>
+        <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+          <p class="nav-caption">WORKSPACE</p>
+          <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span> Overview</button>
+          <button class="nav-item" data-page="profile"><span class="nav-icon">♙</span> My profile</button>
+          <button class="nav-item" data-page="courses"><span class="nav-icon">▤</span> Courses <span class="nav-count" id="course-count">0</span></button>
+          <button class="nav-item" data-page="attendance"><span class="nav-icon">◷</span> Attendance</button>
+          <button class="nav-item" data-page="results"><span class="nav-icon">▧</span> Results</button>
+          <button class="nav-item" data-page="reports"><span class="nav-icon">⌁</span> Performance</button>
+          <div id="admin-nav" class="hidden"><p class="nav-caption nav-caption-admin">ACADEMIC TOOLS</p><button class="nav-item" data-page="manage"><span class="nav-icon">⚙</span> Manage campus</button></div>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-card"><span class="help-spark">✳</span><strong>Need a hand?</strong><p>We’re here to help you stay on track.</p><a href="mailto:support@campus.edu">Visit help center <span>→</span></a></div>
+          <div class="sidebar-user"><div class="avatar avatar-small" id="sidebar-avatar">AS</div><div class="sidebar-user-copy"><strong id="sidebar-name">Student</strong><span id="sidebar-role">Student account</span></div><button class="icon-button logout-button" title="Sign out" aria-label="Sign out">↪</button></div>
+        </div>
+      </aside>
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-right"><span class="semester-pill"><span class="status-dot"></span> Spring 2026 <span>⌄</span></span><button class="notification-button" title="Notifications" aria-label="Notifications">♧<i></i></button><div class="topbar-avatar avatar" id="topbar-avatar">AS</div></div>
+        </header>
+        <section id="page-content" class="page-content"></section>
+      </main>
+    </div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

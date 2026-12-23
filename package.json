@@ -1,0 +1,15 @@
+{
+  "name": "student-management-system",
+  "version": "1.0.0",
+  "description": "Centralized Microservices Student Management System (Auth, Student, Faculty, Course, Attendance, Result + API Gateway & Portal)",
+  "main": "start.js",
+  "scripts": {
+    "start": "node start.js",
+    "seed": "node scripts/seed.js",
+    "verify": "node scripts/verify.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
