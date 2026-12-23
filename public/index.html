@@ -21,7 +21,8 @@
         <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
       </section>
       <section class="auth-panel">
-        <div class="auth-topline"><span>STUDENT PORTAL</span><span class="secure-mark">● Secure sign in</span></div>
+        <div class="auth-topline"><span>STUDENT PORTAL</span><span class="secure-mark">● Browser-local demo</span></div>
+        <div class="demo-notice">Demo only: changes are saved in this browser and are not shared across devices. Do not enter real student information.</div>
         <div class="auth-form-wrap">
           <div class="auth-heading">
             <p class="kicker" id="auth-kicker">WELCOME BACK</p>
@@ -48,7 +49,7 @@
             <button class="button button-primary button-wide" id="auth-submit" type="submit">Sign in <span>→</span></button>
           </form>
           <p class="auth-switch"><span id="auth-switch-label">New to Campusly?</span> <button id="auth-switch" type="button">Create an account</button></p>
-          <div class="demo-access"><span class="demo-label">QUICK DEMO ACCESS</span><div class="demo-buttons"><button data-demo="student" type="button">Student portal <span>↗</span></button><button data-demo="admin" type="button">Admin portal <span>↗</span></button></div></div>
+          <div class="demo-access"><span class="demo-label">QUICK DEMO ACCESS</span><div class="demo-buttons"><button data-demo="student" type="button">Student portal <span>↗</span></button><button data-demo="faculty" type="button">Faculty portal <span>↗</span></button><button data-demo="admin" type="button">Admin portal <span>↗</span></button></div></div>
         </div>
         <p class="auth-footer">© 2026 Campusly University <span>Privacy · Help center</span></p>
       </section>
@@ -77,9 +78,11 @@
           <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
           <div class="topbar-right"><span class="semester-pill"><span class="status-dot"></span> Spring 2026 <span>⌄</span></span><button class="notification-button" title="Notifications" aria-label="Notifications">♧<i></i></button><div class="topbar-avatar avatar" id="topbar-avatar">AS</div></div>
         </header>
+        <div class="demo-notice app-demo-notice">Browser-local demo: records are stored in this browser only. Do not enter real student information.</div>
         <section id="page-content" class="page-content"></section>
       </main>
     </div>
+    <script src="/demo-api.js" defer></script>
     <script src="/app.js" defer></script>
   </body>
 </html>

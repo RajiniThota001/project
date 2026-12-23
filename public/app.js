@@ -40,16 +40,7 @@ function initials(name) {
 async function api(url, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
-  const response = await fetch(url, { ...options, headers });
-  const responseBody = await response.text();
-  let data;
-  try {
-    data = responseBody ? JSON.parse(responseBody) : {};
-  } catch {
-    data = { error: responseBody || `Request failed (${response.status}).` };
-  }
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
-  return data;
+  return window.CampuslyDemo.api(url, { ...options, headers });
 }
 
 function showToast(message, isError = false) {
@@ -378,7 +369,7 @@ function renderResults() {
     <div class="attendance-summary"><div class="summary-card primary"><span>Overall average</span><strong>${state.results.length ? `${average}%` : "—"}</strong></div><div class="summary-card"><span>Courses graded</span><strong>${state.results.length}</strong></div><div class="summary-card"><span>Credits earned</span><strong>${credits}</strong></div><div class="summary-card"><span>Semesters completed</span><strong>${semesters.length}</strong></div></div>
     ${semesters.length ? semesters.sort((a, b) => b - a).map((semester) => {
       const items = state.results.filter((item) => item.semester === semester);
-      return `<section class="content-card section-spacer"><div class="panel-heading"><div><h3>Semester ${semester} results</h3><p>${items.length} course${items.length === 1 ? "" : "s"} · Published result</p></div><span class="tag tag-green">Published</span></div><div class="table-wrap"><table><thead><tr><th>Course</th><th>Internal / 30</th><th>External / 70</th><th>Total / 100</th><th>Grade</th></tr></thead><tbody>${items.map((item) => `<tr><td><strong>${escapeHtml(item.course?.code || "—")}</strong><br>${escapeHtml(item.course?.title || "")}</td><td>${item.internalMarks}</td><td>${item.externalMarks}</td><td><span class="mark-large">${item.total}</span></td><td>${gradeTag(item.grade)}</td></tr>`).join("")}</tbody></table></div></section>`;
+      return `<section class="content-card section-spacer"><div class="panel-heading"><div><h3>Semester ${semester} results</h3><p>${items.length} course${items.length === 1 ? "" : "s"} · Published result</p></div><span class="tag tag-green">Published</span></div><div class="table-wrap"><table><thead><tr><th>Course</th><th>Internal / 40</th><th>External / 60</th><th>Total / 100</th><th>Grade</th></tr></thead><tbody>${items.map((item) => `<tr><td><strong>${escapeHtml(item.course?.code || "—")}</strong><br>${escapeHtml(item.course?.title || "")}</td><td>${item.internalMarks}</td><td>${item.externalMarks}</td><td><span class="mark-large">${item.total}</span></td><td>${gradeTag(item.grade)}</td></tr>`).join("")}</tbody></table></div></section>`;
     }).join("") : `<div class="content-card no-data"><strong>No results available yet</strong>Your published examination results will appear here.</div>`}`;
 }
 
@@ -440,7 +431,7 @@ function renderManage() {
     : allTabs;
   return `${pageHeading("Manage campus", "Manage academic offerings and student records from one workspace.")}
     <div class="admin-tabs">${tabs.map(([id, label]) => `<button class="admin-tab ${state.manageTab === id ? "active" : ""}" data-manage-tab="${id}">${label}</button>`).join("")}</div>
-    <div class="admin-grid"><div>${adminManagementData()}</div><aside class="content-card profile-side"><h3>Campus at a glance</h3><div class="info-pair"><span>Students</span><strong>${state.students.length}</strong></div><div class="info-pair"><span>Departments</span><strong>${state.departments.length}</strong></div><div class="info-pair"><span>Courses</span><strong>${state.courses.length}</strong></div><div class="info-pair"><span>Faculty</span><strong>${state.faculty.length}</strong></div><div class="report-callout">Changes are saved to the local campus database immediately and are available across sessions.</div></aside></div>`;
+    <div class="admin-grid"><div>${adminManagementData()}</div><aside class="content-card profile-side"><h3>Campus at a glance</h3><div class="info-pair"><span>Students</span><strong>${state.students.length}</strong></div><div class="info-pair"><span>Departments</span><strong>${state.departments.length}</strong></div><div class="info-pair"><span>Courses</span><strong>${state.courses.length}</strong></div><div class="info-pair"><span>Faculty</span><strong>${state.faculty.length}</strong></div><div class="report-callout">Demo changes are saved in this browser only and are not shared with other users.</div></aside></div>`;
 }
 
 async function renderPage() {
@@ -490,8 +481,14 @@ document.querySelector("#auth-switch").addEventListener("click", () => {
 
 document.querySelectorAll("[data-demo]").forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelector("#auth-email").value = button.dataset.demo === "admin" ? "admin@campus.edu" : "aarav.sharma@campus.edu";
-    document.querySelector("#auth-password").value = button.dataset.demo === "admin" ? "admin123" : "student123";
+    const accounts = {
+      student: ["aarav.sharma@campus.edu", "student123"],
+      faculty: ["priya.nair@campus.edu", "faculty123"],
+      admin: ["admin@campus.edu", "admin123"]
+    };
+    const [email, password] = accounts[button.dataset.demo];
+    document.querySelector("#auth-email").value = email;
+    document.querySelector("#auth-password").value = password;
     document.querySelector("#auth-form").requestSubmit();
   });
 });
@@ -679,7 +676,7 @@ async function start() {
     state.token = null;
     sessionStorage.removeItem("campusly-token");
     showAuth();
-    showToast(`Could not connect to campus services: ${error.message}`, true);
+    showToast(`Could not start the browser-local demo: ${error.message}`, true);
   }
 }
 

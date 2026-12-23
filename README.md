@@ -22,7 +22,7 @@ flowchart LR
 
 Each microservice runs as its own HTTP process with its own isolated persistent JSON store under `data/` (atomic writes via temp file + rename).
 
-For Vercel, a catch-all Node.js Function dispatches the same service routers in-process. State is transactionally persisted as JSONB documents in Neon Postgres.
+The repository also retains an optional Vercel Function and Neon-backed API for deployments that need server-side storage. The published portal now uses a browser-local demo adapter instead, so it does not call that backend or require database environment variables.
 
 ## Functional Modules Mapping
 
@@ -74,22 +74,19 @@ This demo stores records as JSON files in `data/`. With no persistent volume, re
 | **Faculty** | `priya.nair@campus.edu` | `faculty123` | Mark bulk attendance, enter internal (40) / external (60) marks, view performance analytics |
 | **Admin** | `admin@campus.edu` | `admin123` | Full CRUD across Students, Faculty, Departments, Courses, Enrollments, Attendance, Results & Reports |
 
-## Deploy the whole app on Vercel
+Newly registered student accounts and records created in the portal are stored only in that browser's local demo data.
 
-The Vercel deployment uses `api/[...path].js` for all API routes, serves the portal from `public/`, and stores each service's state document as JSONB in Neon Postgres. Requests are serialized with a database transaction lock to preserve consistency across the existing service handlers; this compatibility layer is intended for a low-traffic demo, not a high-concurrency production system. Connect this GitHub repository to a Vercel project and add these Environment Variables for the environments you will deploy:
+## Deploy the browser-local portal on Vercel
 
-| Variable | Value |
-|---|---|
-| `DATABASE_URL` | Neon connection string, including `sslmode=require` |
-| `JWT_SECRET` | A unique random secret; generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` |
+The portal in `public/` is a static demo. Its `demo-api.js` adapter loads the sample records from `public/demo-data.json` and keeps changes in the current browser's `localStorage`. The portal does not send its login, course, attendance, marks, or profile requests to the backend. Vercel deployment therefore needs no Neon database, `DATABASE_URL`, or `JWT_SECRET`.
 
-Do not commit `.env.local` or put database credentials in source code. `.env.example` shows the required variable names. On the first successful API request, the function creates its Neon table and seeds demo records if the database is empty. The hosted app remains subject to your Vercel and Neon plan limits; do not use demo credentials or seed data for real student records.
+To deploy, import this GitHub repository in Vercel, keep the repository root as the project root, and deploy the `main` branch. No build command or environment variables are needed. Demo changes are specific to one browser and are not shared across users or devices; clearing the browser's site data resets the demo. Do not enter real student or other sensitive information.
 
-To deploy, create a Neon project, copy its pooled connection string into Vercel's `DATABASE_URL` setting, add `JWT_SECRET`, then import this repository in Vercel and deploy the `main` branch. Vercel's automatic `api/` routing and the included `vercel.json` configure the function; no separate build command is required.
+The `api/`, `services/`, and `shared/` backend code remains in the repository. The Vercel API function is optional legacy functionality and is not used by the portal; opening `/api/*` directly may still require the backend environment variables documented in `.env.example`.
 
 ## Case Study Scenario Walkthrough
 
-1. Open `http://127.0.0.1:4000` and click the **Student** demo button (or sign in as `aarav.sharma@campus.edu` / `student123`).
+1. Open the deployed portal or `http://127.0.0.1:4000` and click the **Student** demo button (or sign in as `aarav.sharma@campus.edu` / `student123`).
 2. Go to **Course Registration**, click **Register** on *CS504 — Cloud Computing & DevOps* (or *CS505*), and see seat counts & registered credits update immediately.
 3. Open **My Attendance** to inspect the overall donut percentage, per-course progress bars, the `<75%` shortage warning for *CS502* (including exact classes needed to recover), and the session log.
 4. Open **Exam Results** and **Transcript Report** to view Internal (0–40) + External (0–60) marks, grades, SGPA, CGPA, and click **Print / Save PDF** for a formatted academic transcript.
