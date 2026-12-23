@@ -3,6 +3,7 @@
 const http = require('node:http');
 const { URL } = require('node:url');
 const { getUserFromRequest } = require('./auth');
+const { getStoreContext } = require('./store');
 
 class HttpError extends Error {
   constructor(status, message, details = null) {
@@ -97,6 +98,42 @@ class Router {
   }
 }
 
+async function invokeRouter(router, req, urlObj, body = {}) {
+  const pathname = urlObj.pathname;
+  const query = Object.fromEntries(urlObj.searchParams.entries());
+  const matched = router.match(String(req.method || 'GET').toUpperCase(), pathname);
+  if (!matched) {
+    throw new HttpError(404, `Route not found: ${req.method} ${pathname}`);
+  }
+
+  const { route, params } = matched;
+  const user = getUserFromRequest(req);
+  if (route.options.auth && !user) {
+    throw new HttpError(401, 'Authentication required');
+  }
+  if (Array.isArray(route.options.roles) && route.options.roles.length > 0) {
+    if (!user) throw new HttpError(401, 'Authentication required');
+    if (!route.options.roles.includes(user.role)) {
+      throw new HttpError(403, `Access denied. Required role: ${route.options.roles.join(' or ')}`);
+    }
+  }
+
+  const result = await route.handler({
+    req,
+    res: req.res || null,
+    url: urlObj,
+    pathname,
+    query,
+    params,
+    body,
+    user,
+  });
+  if (result && typeof result === 'object' && result.__status) {
+    return { statusCode: result.__status, body: result.body };
+  }
+  return { statusCode: 200, body: result ?? { ok: true } };
+}
+
 function createServiceServer({ name, port, router, host = '127.0.0.1' }) {
   const server = http.createServer(async (req, res) => {
     setCors(res);
@@ -172,6 +209,11 @@ function status(code, body) {
 }
 
 async function serviceFetch(url, options = {}) {
+  const context = getStoreContext();
+  if (context?.internalDispatch) {
+    return context.internalDispatch(url, options);
+  }
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeout || 5000);
   try {
@@ -199,6 +241,7 @@ async function serviceFetch(url, options = {}) {
 module.exports = {
   HttpError,
   Router,
+  invokeRouter,
   createServiceServer,
   sendJson,
   setCors,

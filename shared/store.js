@@ -3,15 +3,39 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { AsyncLocalStorage } = require('node:async_hooks');
 const { DATA_DIR } = require('./config');
+
+const requestStorage = new AsyncLocalStorage();
+
+function getStoreContext() {
+  return requestStorage.getStore() || null;
+}
+
+function runWithStoreContext(context, callback) {
+  return requestStorage.run(context, callback);
+}
 
 class JsonStore {
   constructor(name, defaults = {}) {
     this.name = name;
     this.filePath = path.join(DATA_DIR, `${name}.json`);
     this.defaults = defaults;
-    this._ensureDir();
-    this.data = this._load();
+    this._data = process.env.VERCEL ? structuredClone(defaults) : this._load();
+  }
+
+  get data() {
+    const context = getStoreContext();
+    return context?.state.has(this.name) ? context.state.get(this.name) : this._data;
+  }
+
+  set data(value) {
+    const context = getStoreContext();
+    if (context?.state.has(this.name)) {
+      context.state.set(this.name, value);
+    } else {
+      this._data = value;
+    }
   }
 
   _ensureDir() {
@@ -48,7 +72,7 @@ class JsonStore {
   }
 
   commit() {
-    this._save(this.data);
+    if (!getStoreContext()) this._save(this.data);
   }
 
   list(collection) {
@@ -105,4 +129,4 @@ class JsonStore {
   }
 }
 
-module.exports = { JsonStore };
+module.exports = { JsonStore, getStoreContext, runWithStoreContext };

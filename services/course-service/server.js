@@ -237,4 +237,6 @@ const { start } = createServiceServer({
   router,
 });
 
-start();
+if (require.main === module) start();
+
+module.exports = router;

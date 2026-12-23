@@ -22,6 +22,8 @@ flowchart LR
 
 Each microservice runs as its own HTTP process with its own isolated persistent JSON store under `data/` (atomic writes via temp file + rename).
 
+For Vercel, a catch-all Node.js Function dispatches the same service routers in-process. State is transactionally persisted as JSONB documents in Neon Postgres.
+
 ## Functional Modules Mapping
 
 | # | Functional Module | Microservice | Portal Views |
@@ -71,6 +73,19 @@ This demo stores records as JSON files in `data/`. With no persistent volume, re
 | **Student** | `aarav.sharma@campus.edu` | `student123` | `CSE24-101`, Sem 5, 4 enrolled courses, 2 open electives, 70% alert in CS502, Sem 4 & 5 results |
 | **Faculty** | `priya.nair@campus.edu` | `faculty123` | Mark bulk attendance, enter internal (40) / external (60) marks, view performance analytics |
 | **Admin** | `admin@campus.edu` | `admin123` | Full CRUD across Students, Faculty, Departments, Courses, Enrollments, Attendance, Results & Reports |
+
+## Deploy the whole app on Vercel
+
+The Vercel deployment uses `api/[...path].js` for all API routes, serves the portal from `public/`, and stores each service's state document as JSONB in Neon Postgres. Requests are serialized with a database transaction lock to preserve consistency across the existing service handlers; this compatibility layer is intended for a low-traffic demo, not a high-concurrency production system. Connect this GitHub repository to a Vercel project and add these Environment Variables for the environments you will deploy:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string, including `sslmode=require` |
+| `JWT_SECRET` | A unique random secret; generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` |
+
+Do not commit `.env.local` or put database credentials in source code. `.env.example` shows the required variable names. On the first successful API request, the function creates its Neon table and seeds demo records if the database is empty. The hosted app remains subject to your Vercel and Neon plan limits; do not use demo credentials or seed data for real student records.
+
+To deploy, create a Neon project, copy its pooled connection string into Vercel's `DATABASE_URL` setting, add `JWT_SECRET`, then import this repository in Vercel and deploy the `main` branch. Vercel's automatic `api/` routing and the included `vercel.json` configure the function; no separate build command is required.
 
 ## Case Study Scenario Walkthrough
 
