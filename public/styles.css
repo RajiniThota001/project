@@ -51,7 +51,6 @@ button { cursor: pointer; }
 .secure-mark { color: #60a88c; font-size: 11px; letter-spacing: 0; font-weight: 500; }
 .demo-notice { padding: 10px 12px; border: 1px solid #e8e4ce; border-radius: 7px; background: #fcfaef; color: #71663f; font-size: 10px; line-height: 1.55; }
 .auth-panel > .demo-notice { max-width: 396px; margin: 15px auto -15px; }
-.app-demo-notice { margin: 14px 38px 0; }
 .auth-form-wrap { max-width: 396px; width: 100%; margin: 36px auto; }
 .auth-heading .kicker { color: var(--violet); margin: 0 0 12px; }
 .auth-heading h2 { font: 700 31px/1.26 Manrope, sans-serif; letter-spacing: -1.1px; margin: 0 0 9px; }
@@ -255,7 +254,6 @@ td strong { color: #34364c; font-size: 10px; }
   .sidebar { width: 218px; }
   .main-area { margin-left: 218px; }
   .page-content { padding: 25px 24px 40px; }
-  .app-demo-notice { margin-right: 24px; margin-left: 24px; }
   .topbar { padding: 0 24px; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .course-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -290,7 +288,6 @@ td strong { color: #34364c; font-size: 10px; }
   .semester-pill .status-dot { margin-right: 0; }
   .semester-pill > span:last-child { display: none; }
   .page-content { padding: 20px 14px 35px; }
-  .app-demo-notice { margin: 12px 14px 0; }
   .page-heading h1 { font-size: 21px; }
   .welcome-banner { padding: 17px; }
   .welcome-date { display: none; }
